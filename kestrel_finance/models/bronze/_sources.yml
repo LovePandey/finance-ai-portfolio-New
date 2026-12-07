@@ -1,0 +1,36 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: >
+      Raw extracts exactly as delivered, every column VARCHAR, plus _source_file and
+      _loaded_at. Loaded by scripts/load_duckdb.py locally and by COPY INTO on Snowflake.
+    schema: bronze
+    loaded_at_field: _loaded_at
+    tables:
+      - name: datev_journal
+        description: DATEV export for DE01, DE02 and AT01 (SKR04). Semicolon CSV, decimal comma, dd.mm.yyyy, S/H flag.
+        columns:
+          - name: belegfeld1
+            description: Document number
+            data_tests: [not_null]
+          - name: soll_haben
+            description: S = Soll (debit), H = Haben (credit)
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ["S", "H"]
+      - name: dc_journal
+        description: ERP export for FR01 (PCG), ES01 (PGC) and RO01 (OMFP). Separate debit and credit columns.
+        columns:
+          - name: doc_id
+            data_tests: [not_null]
+      - name: signed_journal
+        description: ERP export for UK01, NL01 and CH01. One signed amount, debit positive.
+        columns:
+          - name: journal_id
+            data_tests: [not_null]
+      - name: budget
+        description: Planning-tool export. EUR, group chart of accounts, entity x month.
+      - name: fx_rates
+        description: Treasury rates, local currency units per EUR. Average rate for P&L, closing rate for balance sheet.

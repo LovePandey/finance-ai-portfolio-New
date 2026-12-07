@@ -1,0 +1,48 @@
+name: kestrel_finance
+version: "1.0.0"
+config-version: 2
+profile: kestrel_finance
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # a translation or IC difference under this many EUR is rounding, not a break
+  ic_tolerance_eur: 1.00
+
+seeds:
+  kestrel_finance:
+    +schema: reference
+    entities:
+      +column_types:
+        is_holding: boolean
+    group_accounts:
+      +column_types:
+        group_account: varchar
+        is_intercompany: boolean
+    coa_mapping:
+      +column_types:
+        local_account: varchar
+        group_account: varchar
+        valid_from: date
+        valid_to: date
+
+models:
+  kestrel_finance:
+    # silver stays private to FINANCE_TRANSFORMER; only gold is granted to readers
+    silver:
+      +schema: silver
+      +materialized: view
+      intermediate:
+        +materialized: table
+    gold:
+      +schema: gold
+      +materialized: table
+      +grants: "{{ {'select': ['FINANCE_ANALYST', 'FPA_AI_READER']} if target.type == 'snowflake' else {} }}"
+
+flags:
+  send_anonymous_usage_stats: false

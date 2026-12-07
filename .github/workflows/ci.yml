@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  DBT_PROFILES_DIR: ${{ github.workspace }}/kestrel_finance
+  DO_NOT_TRACK: "1"
+
+jobs:
+  dbt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-snowflake.txt
+      - name: generate and load bronze
+        run: |
+          python scripts/generate_data.py
+          python scripts/load_duckdb.py
+      - name: dbt build on DuckDB (models, unit tests, data tests)
+        working-directory: kestrel_finance
+        run: dbt build
+      - name: incremental run on top of a full build
+        working-directory: kestrel_finance
+        run: dbt build --select int_journal_lines+
+      - name: Snowflake target parses (configs, grants, hooks)
+        working-directory: kestrel_finance
+        env:
+          SNOWFLAKE_ACCOUNT: ci-parse-only
+          SNOWFLAKE_PRIVATE_KEY_PATH: /dev/null
+        run: dbt parse --target snowflake --no-partial-parse
+      - name: docs
+        working-directory: kestrel_finance
+        run: dbt docs generate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dbt-docs
+          path: |
+            kestrel_finance/target/index.html
+            kestrel_finance/target/catalog.json
+            kestrel_finance/target/manifest.json

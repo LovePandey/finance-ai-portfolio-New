@@ -1,0 +1,10 @@
+entity,entity_name,country,currency,local_chart,source_format,is_holding
+DE01,Kestrel Holding GmbH,DE,EUR,SKR04,datev,True
+DE02,Kestrel Deutschland GmbH,DE,EUR,SKR04,datev,False
+AT01,Kestrel Austria GmbH,AT,EUR,SKR04,datev,False
+FR01,Kestrel France SAS,FR,EUR,PCG,debit_credit,False
+ES01,Kestrel Iberia SL,ES,EUR,PGC,debit_credit,False
+RO01,Kestrel Romania SRL,RO,RON,OMFP,debit_credit,False
+UK01,Kestrel UK Ltd,GB,GBP,UK_NOMINAL,signed,False
+NL01,Kestrel Benelux BV,NL,EUR,RGS,signed,False
+CH01,Kestrel Schweiz AG,CH,CHF,KMU,signed,False

@@ -1,0 +1,12 @@
+kestrel.duckdb*
+data/raw/
+kestrel_finance/target/
+kestrel_finance/logs/
+kestrel_finance/dbt_packages/
+kestrel_finance/.user.yml
+__pycache__/
+.venv/
+*.p8
+*.pem
+rsa_key*
+.env

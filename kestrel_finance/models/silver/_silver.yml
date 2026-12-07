@@ -1,0 +1,97 @@
+version: 2
+
+models:
+  - name: stg_datev__journal
+    description: DATEV lines with Soll/Haben turned into a signed amount and German formats parsed.
+  - name: stg_dc__journal
+    description: Debit/credit ledgers collapsed to one signed amount.
+  - name: stg_signed__journal
+    description: Signed ledgers renamed to the common journal shape.
+  - name: stg_planning__budget
+    description: Budget by entity, month and group account, EUR.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [entity, period_month, group_account]
+  - name: stg_treasury__fx_rates
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [currency, period_month]
+    columns:
+      - name: avg_rate
+        data_tests: [not_null]
+
+  - name: int_journal_lines
+    description: All entities' journal lines in one shape, deduplicated (latest load wins). Incremental.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [entity, doc_id, line_no]
+    columns:
+      - name: entity
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('entities')
+                field: entity
+      - name: amount_local
+        data_tests: [not_null]
+      - name: posting_date
+        data_tests: [not_null]
+
+  - name: int_journal_mapped
+    description: Journal lines with the group account valid on the posting date; unmapped lines parked in 9999.
+    columns:
+      - name: group_account
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('group_accounts')
+                field: group_account
+
+  - name: int_journal_eur
+    description: Journal lines translated to EUR (average rate for P&L, closing rate for balance sheet).
+    columns:
+      - name: amount_eur
+        description: Null only if an FX rate is missing; assert_fx_rates_complete fails the build first.
+        data_tests: [not_null]
+
+unit_tests:
+  - name: datev_soll_haben_and_german_formats
+    description: "'1.234,56' with H must become -1234.56; dates are dd.mm.yyyy."
+    model: stg_datev__journal
+    given:
+      - input: source('bronze', 'datev_journal')
+        rows:
+          - {mandant: DE02, belegfeld1: D1, zeile: "1", belegdatum: "31.12.2025", konto: "6600", kontobezeichnung: Werbekosten, umsatz: "1.234,56", soll_haben: S, buchungstext: x, partner: ""}
+          - {mandant: DE02, belegfeld1: D1, zeile: "2", belegdatum: "31.12.2025", konto: "3300", kontobezeichnung: VLL, umsatz: "1.234,56", soll_haben: H, buchungstext: x, partner: "  "}
+    expect:
+      rows:
+        - {doc_id: D1, line_no: 1, posting_date: 2025-12-31, amount_local: 1234.56, partner_entity: null}
+        - {doc_id: D1, line_no: 2, posting_date: 2025-12-31, amount_local: -1234.56, partner_entity: null}
+
+  - name: mapping_follows_posting_date
+    description: UK 7506 is software until 2024-12-31 and cloud from 2025-01-01; unknown accounts go to suspense.
+    model: int_journal_mapped
+    given:
+      - input: ref('int_journal_lines')
+        rows:
+          - {entity: UK01, doc_id: a, line_no: 1, posting_date: 2024-12-31, local_account: "7506"}
+          - {entity: UK01, doc_id: b, line_no: 1, posting_date: 2025-01-01, local_account: "7506"}
+          - {entity: RO01, doc_id: c, line_no: 1, posting_date: 2025-11-20, local_account: "628300"}
+      - input: ref('entities')
+        rows:
+          - {entity: UK01, local_chart: UK_NOMINAL, currency: GBP}
+          - {entity: RO01, local_chart: OMFP, currency: RON}
+      - input: ref('coa_mapping')
+        rows:
+          - {local_chart: UK_NOMINAL, local_account: "7506", group_account: "7000", valid_from: 2000-01-01, valid_to: 2024-12-31}
+          - {local_chart: UK_NOMINAL, local_account: "7506", group_account: "7100", valid_from: 2025-01-01, valid_to: null}
+    expect:
+      rows:
+        - {doc_id: a, group_account: "7000", is_mapped: true}
+        - {doc_id: b, group_account: "7100", is_mapped: true}
+        - {doc_id: c, group_account: "9999", is_mapped: false}

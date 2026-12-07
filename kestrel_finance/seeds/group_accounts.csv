@@ -1,0 +1,20 @@
+group_account,group_account_name,pl_line,statement,normal_balance,is_intercompany
+4000,Subscription revenue,Revenue,PL,credit,False
+4100,Transaction revenue,Revenue,PL,credit,False
+4900,Intercompany management fee income,Intercompany,PL,credit,True
+5000,Hosting & third-party fees,COGS,PL,debit,False
+5100,Payment processing,COGS,PL,debit,False
+6000,Salaries,Personnel,PL,debit,False
+6100,Social security,Personnel,PL,debit,False
+6500,Paid media,Marketing,PL,debit,False
+6600,Events,Marketing,PL,debit,False
+7000,Software licences,IT & Software,PL,debit,False
+7100,Cloud tooling,IT & Software,PL,debit,False
+7500,Rent & facilities,Facilities,PL,debit,False
+7800,Travel,Travel,PL,debit,False
+7900,Legal & audit,Professional fees,PL,debit,False
+7950,Intercompany management fee expense,Intercompany,PL,debit,True
+9999,Unmapped suspense,Suspense,PL,debit,False
+1400,Trade receivables,Current assets,BS,debit,False
+1800,Cash at bank,Current assets,BS,debit,False
+3300,Trade payables,Current liabilities,BS,credit,False

@@ -1,0 +1,94 @@
+version: 2
+
+models:
+  - name: fct_gl_monthly
+    description: P&L by entity, group account and month. pl_amount_eur is natural sign (revenue and costs positive).
+    config:
+      post_hook: "{{ apply_entity_row_policy() }}"
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [entity, period_month, group_account]
+
+  - name: fct_pnl_consolidated
+    description: Group P&L by month with intercompany eliminated.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [period_month, group_account]
+
+  - name: fct_budget_vs_actual
+    description: >
+      Budget vs actual, management view (intercompany eliminated, suspense visible).
+      This is the interface to fpa-ai-toolkit and Power BI, so the schema is an enforced contract.
+    config:
+      contract:
+        enforced: true
+      post_hook: "{{ apply_entity_row_policy() }}"
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [entity, account, period]
+    columns:
+      - name: entity
+        data_type: varchar
+        constraints: [{type: not_null}]
+      - name: entity_name
+        data_type: varchar
+      - name: account
+        data_type: varchar
+        constraints: [{type: not_null}]
+      - name: account_name
+        data_type: varchar
+      - name: pl_line
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Revenue, COGS, Personnel, Marketing, IT & Software, Facilities, Travel, Professional fees, Suspense]
+      - name: period
+        data_type: date
+        constraints: [{type: not_null}]
+      - name: budget
+        data_type: decimal(18, 2)
+      - name: actual
+        data_type: decimal(18, 2)
+
+  - name: ic_reconciliation
+    description: Holding fee income vs subsidiary fee expense, per subsidiary and month.
+    columns:
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [matched]
+              config:
+                severity: warn
+
+  - name: audit_unmapped_accounts
+    description: Close checklist item. Local accounts posting into suspense because nobody mapped them.
+    data_tests:
+      - empty:
+          config:
+            severity: warn
+
+exposures:
+  - name: fpa_ai_toolkit
+    type: application
+    maturity: medium
+    url: https://github.com/LovePandey/finance-ai-portfolio
+    description: Variance, anomaly detection and grounded LLM commentary on the budget-vs-actual mart.
+    depends_on:
+      - ref('fct_budget_vs_actual')
+    owner:
+      name: Love Pandey
+
+  - name: group_pnl_report
+    type: dashboard
+    maturity: medium
+    description: Power BI group P&L report (consolidated, by entity, budget vs actual).
+    depends_on:
+      - ref('fct_pnl_consolidated')
+      - ref('fct_budget_vs_actual')
+    owner:
+      name: Love Pandey
