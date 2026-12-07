@@ -150,6 +150,8 @@ The local charts follow each standard's numbering logic but use a dozen accounts
 
 ## Related
 
+[kestrel-lakehouse](https://github.com/LovePandey/coursera-test) implements the same rules on Databricks (Lakeflow, Unity Catalog, metric views, Genie) in PySpark. Its test suite checks budget and actual for every entity, year and P&L line against this repo's mart, and they agree to the cent.
+
 [fpa-ai-toolkit](https://github.com/LovePandey/finance-ai-portfolio) reads `fct_budget_vs_actual` directly: variance analysis, GL anomaly detection and grounded LLM commentary on top of this layer. Run against this mart, its anomaly detector ranks the four planted ledger problems as the top four signals.
 
 ---
