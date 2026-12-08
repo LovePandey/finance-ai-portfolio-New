@@ -1,12 +1,6 @@
--- Kestrel finance platform: roles, warehouses, database, cost guardrails, dbt service user.
--- Run once, top to bottom, as a user holding ACCOUNTADMIN (a trial account is fine).
---
--- Role model (least privilege, one job per role):
---   FINANCE_LOADER       writes bronze only (COPY INTO from the stage)
---   FINANCE_TRANSFORMER  reads bronze, owns silver/gold/reference (dbt runs as this)
---   FINANCE_ANALYST      reads gold through BI_WH (Power BI, ad hoc SQL)
---   FPA_AI_READER        reads gold only, for fpa-ai-toolkit and other AI consumers
--- Entity-level row security for country controllers is in 03_row_access_policy.sql.
+-- Roles, warehouses, database, resource monitor and the dbt service user. Run once as ACCOUNTADMIN.
+-- FINANCE_LOADER writes bronze, FINANCE_TRANSFORMER runs dbt, FINANCE_ANALYST and FPA_AI_READER read gold.
+-- Entity-level row security is in 03_row_access_policy.sql.
 
 ------------------------------------------------------------------- roles
 use role securityadmin;

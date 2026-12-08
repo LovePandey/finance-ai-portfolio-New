@@ -1,11 +1,5 @@
-"""Load raw extracts into the bronze schema of a local DuckDB file, exactly as delivered.
-
-Every column lands as VARCHAR. Bronze is a faithful copy of the source plus load
-metadata (_source_file, _loaded_at); parsing German decimals and dates is silver's
-job, so a bad extract can always be replayed. Snowflake does the same thing with
-COPY INTO in snowflake/02_load_raw.sql.
-
-Usage: python scripts/load_duckdb.py [--db kestrel.duckdb] [--raw data/raw]
+"""Load data/raw into bronze.* in a local DuckDB file, all VARCHAR, plus _source_file
+and _loaded_at. Same contract as snowflake/02_load_raw.sql.
 """
 
 from __future__ import annotations

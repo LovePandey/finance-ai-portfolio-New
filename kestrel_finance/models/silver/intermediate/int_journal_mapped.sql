@@ -1,7 +1,5 @@
--- Local account -> group account, using the mapping that was valid on the posting date.
--- Mapping is keyed by chart, not entity: DE01, DE02 and AT01 share SKR04.
--- Anything unmapped goes to suspense (9999) so totals still reconcile, and
--- audit_unmapped_accounts lists it for the close checklist.
+-- Group account valid on the posting date. Mapping is per chart (DE01, DE02, AT01 share SKR04).
+-- Unmapped lines go to 9999 and show up in audit_unmapped_accounts.
 
 select
     j.*,

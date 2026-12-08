@@ -1,5 +1,4 @@
--- Entity x group account x month, P&L only. pl_amount_eur is in natural sign:
--- revenue and costs both positive, which is how finance reads a P&L.
+-- Entity x group account x month, P&L only. pl_amount_eur is natural sign (revenue and costs positive).
 
 select
     entity,

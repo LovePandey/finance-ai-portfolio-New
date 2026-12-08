@@ -5,8 +5,7 @@
         incremental_strategy='delete+insert',
     )
 }}
--- One journal-line table for all nine entities, whatever the source format.
--- Re-delivered extracts replace earlier copies of the same line: latest load wins.
+-- All three formats in one table. Latest load wins per (entity, doc_id, line_no).
 
 with unioned as (
     select * from {{ ref('stg_datev__journal') }}

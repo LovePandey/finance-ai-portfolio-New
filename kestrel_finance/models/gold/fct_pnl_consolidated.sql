@@ -1,6 +1,4 @@
--- Group P&L by month. Intercompany management fees are eliminated: they're income in
--- the holding and expense in the subsidiaries, so at group level they don't exist.
--- Any mismatch between the two sides shows up in ic_reconciliation, not here.
+-- Group P&L with intercompany fees eliminated. Breaks show up in ic_reconciliation.
 
 select
     g.period_month,

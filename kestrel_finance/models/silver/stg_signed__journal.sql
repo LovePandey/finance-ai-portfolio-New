@@ -1,4 +1,4 @@
--- Signed-amount ledgers (UK, NL, CH): already debit positive, just different names.
+-- Signed ledgers (UK, NL, CH): already debit positive; rename only.
 select
     company                             as entity,
     journal_id                          as doc_id,

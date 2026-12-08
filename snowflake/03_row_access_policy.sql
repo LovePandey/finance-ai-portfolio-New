@@ -1,7 +1,5 @@
--- Entity-level row security: a country controller sees only their entities.
--- Group roles (transformer, group FP&A analysts, AI reader) see everything.
--- dbt attaches the policy after every rebuild (macro apply_entity_row_policy),
--- so a full refresh can't quietly drop it.
+-- Controllers see their own entities; group roles see everything.
+-- dbt re-attaches the policy after each rebuild (macro apply_entity_row_policy).
 
 use role securityadmin;
 create role if not exists CONTROLLER_DACH comment = 'Country controller: DE01, DE02, AT01';

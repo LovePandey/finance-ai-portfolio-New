@@ -1,7 +1,4 @@
--- Management view consumed by fpa-ai-toolkit and Power BI. Column names and types
--- are a contract: change them and the build fails before any consumer breaks.
--- Intercompany is excluded (it eliminates at group level); suspense is kept so
--- unmapped spend stays visible against a zero budget.
+-- Read by fpa-ai-toolkit and Power BI, hence the contract. Intercompany excluded, suspense kept.
 
 with actual as (
     select entity, period_month, group_account, sum(pl_amount_eur) as actual

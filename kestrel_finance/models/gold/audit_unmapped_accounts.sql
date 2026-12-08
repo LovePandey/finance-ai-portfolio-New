@@ -1,5 +1,4 @@
--- Local accounts with postings but no group mapping on the posting date.
--- Empty is the goal; anything here is parked in suspense (9999) until mapped.
+-- Local accounts with postings but no group mapping on the posting date (parked in 9999).
 
 select
     entity,

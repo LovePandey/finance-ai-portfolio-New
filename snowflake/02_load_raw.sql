@@ -1,10 +1,6 @@
--- Bronze load: land every extract as delivered (all VARCHAR) plus load metadata.
--- Same contract as scripts/load_duckdb.py, so the dbt project runs unchanged on both.
---
--- 1. Upload the files (from the repo root, with the Snowflake CLI):
---      snow stage copy data/raw/ @KESTREL.BRONZE.RAW_STAGE --role FINANCE_LOADER
---    Upload the re-delivery file after the main DATEV file, as it would arrive in real life.
--- 2. Run this script as FINANCE_LOADER.
+-- Land the extracts in bronze as VARCHAR with file name and upload time (same as the DuckDB loader).
+-- Upload first:  snow stage copy data/raw/ @KESTREL.BRONZE.RAW_STAGE --role FINANCE_LOADER
+-- (upload the re-delivery file after the main DATEV file). Then run this as FINANCE_LOADER.
 
 use role FINANCE_LOADER;
 use warehouse LOAD_WH;
