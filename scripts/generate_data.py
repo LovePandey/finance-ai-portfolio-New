@@ -14,7 +14,6 @@ from datetime import date
 from pathlib import Path
 
 import numpy as np
-
 from reference import (
     ANOMALIES,
     CHARTS,
@@ -84,8 +83,8 @@ def generate(seed: int = 11):
         y, m = map(int, period.split("-"))
         doc_id = f"{entity}-{y}{m:02d}-{doc_seq[entity]:05d}"
         for n, (acct, name, amt) in enumerate(entries, start=1):
-            lines.append(dict(entity=entity, doc_id=doc_id, line_no=n, posting_date=date(y, m, day),
-                              account=acct, account_name=name, amount=amt, text=text, partner=partner))
+            lines.append({"entity": entity, "doc_id": doc_id, "line_no": n, "posting_date": date(y, m, day),
+                           "account": acct, "account_name": name, "amount": amt, "text": text, "partner": partner})
         return doc_id
 
     anomalies = {(e, a, p): mult for e, a, p, mult, _ in ANOMALIES}
@@ -104,7 +103,7 @@ def generate(seed: int = 11):
                 b_acct = acct
                 if code == "UK01" and acct == "7100" and period < "2025-01":
                     b_acct = "7000"
-                budget.append(dict(entity=code, period=period, group_account=b_acct, amount_eur=round(plan, 2)))
+                budget.append({"entity": code, "period": period, "group_account": b_acct, "amount_eur": round(plan, 2)})
 
                 drift = rng.normal(0, 0.035)
                 if pl_line == "Revenue" and period >= "2025-07":
@@ -139,8 +138,8 @@ def generate(seed: int = 11):
             # management fee from the holding to every subsidiary
             if code != HOLDING:
                 fee_eur = round(IC_FEE_EUR * ENTITY_SCALE[code] * (1.01 ** (i // 12)), 2)
-                budget.append(dict(entity=code, period=period, group_account="7950", amount_eur=fee_eur))
-                budget.append(dict(entity=HOLDING, period=period, group_account="4900", amount_eur=fee_eur))
+                budget.append({"entity": code, "period": period, "group_account": "7950", "amount_eur": fee_eur})
+                budget.append({"entity": HOLDING, "period": period, "group_account": "4900", "amount_eur": fee_eur})
                 h = CHARTS[ent[HOLDING][4]]
                 post(HOLDING, period, 28, [(h["4900"][0][0], h["4900"][0][1], -fee_eur),
                                            (h["1400"][0][0], h["1400"][0][1], fee_eur)],

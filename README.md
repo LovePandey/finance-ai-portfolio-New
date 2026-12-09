@@ -66,6 +66,19 @@ flowchart LR
 
 `make docs` serves the full dbt docs; CI also uploads them as an artifact.
 
+## Source freshness
+
+Every bronze source is checked on `_loaded_at`: a warning when the latest load is more than 2 days old, an error after 5. Run it with `make freshness`.
+
+The loader stamps each file with the extract date in its name so builds are reproducible, which means a plain `make all` loads data from January 2026 and freshness reports an error. To see it pass, load with current stamps:
+
+```bash
+python scripts/load_duckdb.py --as-of now
+make freshness
+```
+
+`--as-of` moves each table's stamps so its latest file lands at that time, keeping the order of files within a table. CI runs `scripts/check_freshness.py`, which loads a scratch DuckDB file with the latest load 1 hour, 3 days and 6 days old and checks that freshness returns pass, warn and error.
+
 ## Tests
 
 Two unit tests: `1.234,56` with `H` becomes `-1234.56`, and UK account 7506 maps to software on 31 December 2024 and to cloud on 1 January 2025. The singular tests are the checks a controller runs before sign-off:

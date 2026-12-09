@@ -28,6 +28,8 @@ jobs:
       - name: incremental run on top of a full build
         working-directory: kestrel_finance
         run: dbt build --select int_journal_lines+
+      - name: source freshness thresholds (pass at 1 hour, warn at 3 days, error at 6 days)
+        run: python scripts/check_freshness.py
       - name: Snowflake target parses (configs, grants, hooks)
         working-directory: kestrel_finance
         env:
