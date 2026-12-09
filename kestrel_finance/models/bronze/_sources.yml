@@ -6,7 +6,12 @@ sources:
       Raw extracts exactly as delivered, every column VARCHAR, plus _source_file and
       _loaded_at. Loaded by scripts/load_duckdb.py locally and by COPY INTO on Snowflake.
     schema: bronze
-    loaded_at_field: _loaded_at
+    config:
+      loaded_at_field: _loaded_at
+      # extracts land daily; two missed days is a follow-up, five means the close runs on stale data
+      freshness:
+        warn_after: {count: 2, period: day}
+        error_after: {count: 5, period: day}
     tables:
       - name: datev_journal
         description: DATEV export for DE01, DE02 and AT01 (SKR04). Semicolon CSV, decimal comma, dd.mm.yyyy, S/H flag.
